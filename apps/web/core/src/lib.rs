@@ -145,6 +145,8 @@ mod onchain;
 mod wire;
 
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
+mod cassis;
+#[cfg(all(target_family = "wasm", target_os = "unknown"))]
 mod clock;
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
 mod fetch;
@@ -159,6 +161,8 @@ mod nostr_ops;
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
 mod operations;
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
+mod opfs_file;
+#[cfg(all(target_family = "wasm", target_os = "unknown"))]
 mod relay;
 #[cfg(feature = "vaults")]
 mod vault;
@@ -166,4 +170,4 @@ mod vault;
 mod worker;
 
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
-pub use worker::{call, round, state, storage};
+pub use worker::{call, on_change, round, state, storage};

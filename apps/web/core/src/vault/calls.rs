@@ -640,7 +640,7 @@ impl<T: Transport> stages::Pays for Providers<'_, T> {
 /// no threads and spawns a future on its own event loop.
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
 mod background {
-    use std::{collections::HashSet, rc::Rc, time::Duration};
+    use std::{collections::HashSet, rc::Rc, sync::Arc, time::Duration};
 
     use futures_util::future::{select, Either};
     use licash_mobile::LicashError;
@@ -659,7 +659,7 @@ mod background {
         /// it ([`Vaults::resume`]).
         pub async fn open<T, C>(
             self: &Rc<Self>,
-            wallet: Rc<Wallet<T>>,
+            wallet: Arc<Wallet<T>>,
             chain: C,
             gates: Gates,
             hub: &str,
@@ -689,7 +689,7 @@ mod background {
                 .collect();
             let (sender, receiver) = oneshot::channel();
             {
-                let (this, wallet) = (Rc::clone(self), Rc::clone(&wallet));
+                let (this, wallet) = (Rc::clone(self), Arc::clone(&wallet));
                 wasm_bindgen_futures::spawn_local(async move {
                     let _driving = driving;
                     let opened = async {
@@ -750,7 +750,7 @@ mod background {
         /// against. Whether it began.
         pub fn resume<T, C>(
             self: &Rc<Self>,
-            wallet: Rc<Wallet<T>>,
+            wallet: Arc<Wallet<T>>,
             make: impl Fn() -> C + 'static,
             providers: Vec<String>,
         ) -> bool
@@ -775,7 +775,7 @@ mod background {
         /// terms already made). Refused, with why, if none is being prepared.
         pub async fn restart_preparing<T, C>(
             self: &Rc<Self>,
-            wallet: Rc<Wallet<T>>,
+            wallet: Arc<Wallet<T>>,
             make: impl Fn() -> C + 'static,
             providers: Vec<String>,
         ) -> Result<(), Failure>
@@ -802,7 +802,7 @@ mod background {
         fn drive<T, C>(
             self: &Rc<Self>,
             driving: OwnedMutexGuard<()>,
-            wallet: Rc<Wallet<T>>,
+            wallet: Arc<Wallet<T>>,
             make: impl Fn() -> C + 'static,
             providers: Vec<String>,
         ) where

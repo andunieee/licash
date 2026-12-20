@@ -125,7 +125,7 @@ struct Worker {
     // The frames of an animated bearer QR code read so far.
     bearer_scan: licash_mobile::BearerScan,
     storage: Option<Rc<Storage>>,
-    wallet: Option<Rc<WebWallet>>,
+    wallet: Option<Arc<WebWallet>>,
     // The persistent wallet database deliberately has no seed column value.
     // Keep the unsealed seed for the explicit words reveal while unlocked.
     seed: Option<Zeroizing<[u8; 32]>>,
@@ -276,6 +276,7 @@ impl Worker {
                 .wallet
                 .as_ref()
                 .is_some_and(|wallet| hubbackups::due(wallet.as_ref())),
+            "cassis": crate::cassis::state(),
         });
         // Each vault's exit as the last round left it, as the desktop host's.
         #[cfg(feature = "vaults")]
@@ -284,7 +285,7 @@ impl Worker {
     }
 
     fn opened(&mut self, wallet: WebWallet, seed: Zeroizing<[u8; 32]>) {
-        self.wallet = Some(Rc::new(wallet));
+        self.wallet = Some(Arc::new(wallet));
         self.seed = Some(seed);
         self.forget_looks();
         // The times learned in earlier sessions: lines on Bitcoin are dated
@@ -318,6 +319,7 @@ impl Worker {
     }
 
     fn close(&mut self) {
+        crate::cassis::stop();
         self.contacts_in_memory = None;
         self.donations = Rc::default();
         self.wallet = None;
@@ -416,7 +418,7 @@ fn storage_mode() -> Result<Rc<Storage>, Failure> {
         .ok_or_else(|| Failure::invalid("initialize wallet storage first"))
 }
 
-fn current_wallet() -> Result<Rc<WebWallet>, Failure> {
+fn current_wallet() -> Result<Arc<WebWallet>, Failure> {
     WORKER
         .with_borrow(|worker| worker.wallet.clone())
         .ok_or_else(|| Failure::invalid(NO_WALLET))
@@ -424,6 +426,28 @@ fn current_wallet() -> Result<Rc<WebWallet>, Failure> {
 
 fn changed() {
     WORKER.with_borrow_mut(|worker| worker.revision = worker.revision.saturating_add(1));
+}
+
+/// Call `tell` whenever the state changes outside a call or a round (a
+/// Cassis payment settling, an order page drawn).
+#[wasm_bindgen]
+pub fn on_change(tell: js_sys::Function) {
+    crate::cassis::set_notifier(Rc::new(move || {
+        changed();
+        let _ = tell.call0(&JsValue::NULL);
+    }));
+}
+
+/// What the Cassis node of the wallet open is started with, if one is
+/// open.
+fn cassis_start() -> Option<crate::cassis::Start> {
+    WORKER.with_borrow(|worker| {
+        Some(crate::cassis::Start {
+            wallet: worker.wallet.clone()?,
+            seed: worker.seed.clone()?,
+            opfs: matches!(worker.storage.as_deref(), Some(Storage::Opfs(_))),
+        })
+    })
 }
 
 #[wasm_bindgen(typescript_custom_section)]
@@ -520,6 +544,9 @@ async fn answering(method: String, args: JsValue) -> Result<JsValue, JsValue> {
 /// of a vault that may wait for what drives the vaults, or take a long while
 /// (its opening, close and force close).
 fn keeps_wallet_free(method: &str) -> bool {
+    if crate::cassis::is_call(method) {
+        return true;
+    }
     #[cfg(feature = "vaults")]
     return crate::vault::dispatch::runs_free(method);
     #[cfg(not(feature = "vaults"))]
@@ -536,6 +563,7 @@ fn keeps_wallet_free(method: &str) -> bool {
 #[wasm_bindgen]
 pub async fn round(progress: Option<js_sys::Function>) {
     round_of_the_wallet().await;
+    crate::cassis::round(cassis_start()).await;
     catch_up(progress.as_ref()).await;
     hub_backups().await;
 }
@@ -1649,6 +1677,11 @@ async fn dispatch(method: &str, args: Value) -> Result<Value, Failure> {
     let providers = || WORKER.with_borrow(Worker::provider_list);
     let deploy = || WORKER.with_borrow(|worker| worker.deploy_hubs.clone());
     let nostr = || WORKER.with_borrow(|worker| worker.nostr.clone());
+    if crate::cassis::is_call(method) {
+        let value = crate::cassis::call(method, args, cassis_start()).await?;
+        changed();
+        return Ok(value);
+    }
     // The vaults' calls, as their module answers them.
     #[cfg(feature = "vaults")]
     if crate::vault::dispatch::is_call(method) {
@@ -1690,6 +1723,7 @@ async fn dispatch(method: &str, args: Value) -> Result<Value, Failure> {
                 .and_then(|wallet| wallet.codes().ok())
                 .map_or_else(Vec::new, |codes| codes.into_iter().map(|c| c.index).collect());
             WORKER.with_borrow_mut(Worker::close);
+            crate::cassis::erase().await;
             storage.delete_codes(WALLET, &codes)?;
             storage.delete(SETTINGS)?;
             storage.delete(WALLET)?;

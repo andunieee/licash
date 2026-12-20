@@ -146,6 +146,7 @@ export function Receive() {
   // What is not a way to be paid, listed under Other: a bearer note to take, and a payment handed over as a file (Receive.kt `openFile`).
   const rows = (
     <>
+      {core.caps.cassis ? <Entry title="Cassis link" sub="Any Cassis wallet, while this wallet is open" onClick={() => router.push({ page: "cassis", sub: "link" })} testid="cassis-link" /> : null}
       <Entry title={TAKE_BEARER.label} onClick={() => router.push(TAKE_BEARER.route)} testid="take-bearer" />
       <OpenFile
         chosen={async (chosen) => {

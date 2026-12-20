@@ -29,6 +29,7 @@ import { ReceiptReview, RequireReceiptControls, useRequireReceipt } from "./rece
 import { HandoverResult } from "./receipts";
 import { CONFIRM_PAYMENT, HELD_SAYS, isReceiptText, receipts, type ReceiptHandover, type ReceiptInspection, type ReceiptProof } from "./receipts-logic";
 import { useRouter } from "./router";
+import { CassisPay } from "./cassis";
 import {
   ADDING,
   ADDRESS_OR_INVOICE,
@@ -63,6 +64,8 @@ import type {
   Balance,
   BearerDropScanned,
   BearerScanned,
+  CassisInvoice,
+  CassisRead,
   ContractOffer,
   ContractQuote,
   Contract,
@@ -100,6 +103,8 @@ type Step =
   | { at: "address"; address: string }
   | { at: "payout"; quote: PayoutQuote; asked: number | null }
   | { at: "trust"; hub: string }
+  /** A Cassis invoice read: its route and what it costs, then paid. */
+  | { at: "cassis"; invoice: CassisInvoice }
   /** A bearer note read: what taking it gives. */
   | { at: "bearer"; scanned: BearerScanned }
   /** A bearer note left on relays, not fetched yet: fetching tells them this device's address. */
@@ -371,6 +376,12 @@ export function Send() {
   const read = () =>
     attempt(async () => {
       if (receiptText) return setStep({ at: "receipt", text: pasted, inspected: await receipts.inspect(core, pasted) });
+      // A Cassis invoice or a merchant's order link, which the wallet's own reading knows nothing of.
+      if (core.caps.cassis && !cashOut && !bearerOnly) {
+        const cassis = await core.call<CassisRead>("cassis_read", { text: pasted });
+        if (cassis.kind === "invoice") return setStep({ at: "cassis", invoice: cassis.invoice });
+        if (cassis.kind === "order") return router.replace({ page: "order", sub: cassis.uri });
+      }
       const scanned = await core.call<Scanned>("scanned", { text: pasted });
       await quote(scanned, null, undefined, true);
     });
@@ -463,7 +474,7 @@ export function Send() {
               rows={4}
               value={text}
               onInput={(e) => setText(e.currentTarget.value)}
-              placeholder={bearerOnly ? "A bearer note" : cashOut ? "A Bitcoin address" : "A Licash or Bitcoin address, a Lightning invoice or address"}
+              placeholder={bearerOnly ? "A bearer note" : cashOut ? "A Bitcoin address" : core.caps.cassis ? "A Licash or Bitcoin address, a Lightning or Cassis invoice, an order link" : "A Licash or Bitcoin address, a Lightning invoice or address"}
               spellcheck={false}
               autoComplete="off"
               data-testid="pay-to"
@@ -871,6 +882,12 @@ export function Send() {
             />
           </Outcome>
           {problem}
+        </main>
+      );
+    case "cassis":
+      return (
+        <main class="page" data-testid="send-cassis">
+          <CassisPay header={header} invoice={step.invoice} done={back} />
         </main>
       );
     case "done":

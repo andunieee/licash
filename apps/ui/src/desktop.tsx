@@ -42,6 +42,7 @@ const caps: Capabilities = {
   watchesClosed: false,
   backupFolder: true,
   restartPreparing: false,
+  cassis: false,
 };
 
 const coreWatching = (watchesClosed: boolean): Core => ({

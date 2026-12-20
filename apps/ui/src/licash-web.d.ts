@@ -4,4 +4,5 @@ declare module "*/licash_web.js" {
   export function state(): import("./types").HostState;
   export function call(method: string, args: Record<string, unknown>, progress?: (label: string) => void): Promise<unknown>;
   export function round(progress?: () => void): Promise<void>;
+  export function on_change(tell: () => void): void;
 }

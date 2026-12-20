@@ -1,4 +1,4 @@
-import init, { call, round, state, storage } from "./licash_web.js";
+import init, { call, on_change, round, state, storage } from "./licash_web.js";
 import { configURL } from "./config-url";
 import { failureOf } from "./core";
 import { oneAtATime } from "./one-at-a-time";
@@ -76,6 +76,8 @@ async function start() {
   const mode = await storage();
   post({ stage: "settings" });
   await call("configure", await defaults);
+  // Cassis payments settling and order pages drawn come between calls.
+  on_change(() => post({ state: state() }));
   worker.onmessage = (event: MessageEvent<Request>) => void answer(event.data).catch(fatal);
   worker.onmessageerror = () => fatal(new Error("Couldn't read a wallet request"));
   setInterval(() => void catchUp(false).catch(fatal), 20_000);

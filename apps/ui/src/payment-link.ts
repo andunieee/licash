@@ -13,6 +13,9 @@
 /** The schemes of a link the wallet opens, as Android's. */
 export const LINK_SCHEMES = ["bitcoin", "lightning", "licash"] as const;
 
+/** A merchant's Cassis order link, which the web wallet opens too (`caps.cassis`): kept with its slashes. */
+export const COP_SCHEME = "cop";
+
 /** The link `text` is, as Send reads it, or null if it is none of ours: its scheme one of ours, with or without the `web+` a browser's handler is named with. */
 export function linkOf(text: string | null | undefined): string | null {
   const trimmed = (text ?? "").trim();
@@ -20,6 +23,7 @@ export function linkOf(text: string | null | undefined): string | null {
   const match = /^(?:web\+)?([a-z]+):(.+)$/i.exec(trimmed);
   if (!match) return null;
   const scheme = match[1]!.toLowerCase();
+  if (scheme === COP_SCHEME) return /^\/\/[^/]/.test(match[2]!) ? `${COP_SCHEME}:${match[2]}` : null;
   if (!(LINK_SCHEMES as readonly string[]).includes(scheme)) return null;
   // A scheme's slashes (`bitcoin://addr`) are the browser's own doing: dropped, as the text after them is the link.
   const rest = match[2]!.replace(/^\/\//, "");
@@ -44,6 +48,7 @@ export const HANDLED: { scheme: string; name: string }[] = [
   { scheme: "bitcoin", name: "bitcoin" },
   { scheme: "lightning", name: "web+lightning" },
   { scheme: "licash", name: "web+licash" },
+  { scheme: COP_SCHEME, name: "web+cop" },
 ];
 
 // ---- What waits ----

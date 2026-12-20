@@ -62,6 +62,12 @@ tempfile = "3"
 tokio = { version = "1.54", features = ["rt", "macros"] }
 
 [target.'cfg(all(target_family = "wasm", target_os = "unknown"))'.dependencies]
+# Cassis: paying invoices, orders and a receive portal over iroh, the node
+# run here on the wallet's notes (`licash::<hub>` networks), from the clone
+# next to this repository.
+cassis-core = { path = "../../../../cassis/cassis-core" }
+cassis-licash = { path = "../../../../cassis/networks/cassis-licash", default-features = false }
+cassis-plugin = { path = "../../../../cassis/cassis-plugin", default-features = false }
 getrandom = { version = "0.2", features = ["js"] }
 getrandom04 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }
 console_error_panic_hook = "0.1"
@@ -77,6 +83,12 @@ web-time = "1"
 web-sys = { version = "0.3", features = [
   "AbortController",
   "AbortSignal",
+  "FileSystemDirectoryHandle",
+  "FileSystemFileHandle",
+  "FileSystemGetFileOptions",
+  "FileSystemReadWriteOptions",
+  "FileSystemSyncAccessHandle",
+  "StorageManager",
   "BinaryType",
   "CloseEvent",
   "Event",

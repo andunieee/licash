@@ -18,6 +18,8 @@ interface Tauri {
 type Registered = "registered" | "not" | "installer";
 
 const SAYS = "Bitcoin, Lightning and Licash links open this wallet";
+/** The browser opens merchants' Cassis order links here too (payment-link.ts `HANDLED`). */
+const BROWSER_SAYS = "Bitcoin, Lightning, Licash and Cassis order links open this wallet";
 
 export function LinkHandler() {
   const core = useCore();
@@ -31,7 +33,7 @@ function BrowserLinks() {
     <Group>
       <Entry
         title="Open payment links here"
-        sub={asked ? "Asked: the browser lets you choose" : SAYS}
+        sub={asked ? "Asked: the browser lets you choose" : BROWSER_SAYS}
         icon="link"
         onClick={() => {
           if (registerHandlers(navigator, location.href).length) {

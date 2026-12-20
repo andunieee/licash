@@ -157,8 +157,9 @@ describe("the web wallet's payment details", () => {
 
     const worker = await Bun.file("../web/core/src/worker.rs").text();
     const vaults = (await Bun.file("../web/core/src/vault/dispatch.rs").text()).split("const ALL")[1]!.split("];")[0]!;
+    const cassis = (await Bun.file("../web/core/src/cassis.rs").text()).split("const CALLS")[1]!.split("];")[0]!;
     const folder = (await src("web.tsx")).split("const folderCalls")[1]!.split("};")[0]!;
-    const served = new Set([...names(worker, /"([a-z0-9_]+)" (?:true|false) \(/g), ...names(vaults, /"([a-z0-9_]+)"/g), ...names(folder, /^\s+([a-z0-9_]+):/gm)]);
+    const served = new Set([...names(worker, /"([a-z0-9_]+)" (?:true|false) \(/g), ...names(vaults, /"([a-z0-9_]+)"/g), ...names(cassis, /"([a-z0-9_]+)"/g), ...names(folder, /^\s+([a-z0-9_]+):/gm)]);
 
     // Desktop-only: each is made only where the view gates it by `core.kind` or a cap, as the `gate` text in the file says.
     const desktopOnly: { call: string; file: string; gate: string }[] = [

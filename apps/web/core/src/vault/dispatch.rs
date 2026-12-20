@@ -2,7 +2,7 @@
 //! host's names, their arguments as JSON the shared view sends, their answers
 //! its records. One hook for all of them ([`dispatch`]).
 
-use std::rc::Rc;
+use std::{rc::Rc, sync::Arc};
 
 use licash_contracts::holder;
 use licash_mobile::{
@@ -19,7 +19,7 @@ use crate::views::Failure;
 
 /// What the vault calls are made of.
 pub struct Ctx<T, C> {
-    pub wallet: Rc<Wallet<T>>,
+    pub wallet: Arc<Wallet<T>>,
     pub vaults: Rc<Vaults>,
     /// A chain for one call of the driver, as the chain source says, or
     /// why there is none.
@@ -337,7 +337,7 @@ where
     let chain = (ctx.chain)()?;
     let record = ctx
         .vaults
-        .open(Rc::clone(&ctx.wallet), chain, gates, &hub, asked)
+        .open(Arc::clone(&ctx.wallet), chain, gates, &hub, asked)
         .await?;
     answer(record, true)
 }
@@ -355,7 +355,7 @@ where
     let chain = Rc::clone(&ctx.chain);
     let make = move || chain().unwrap_or_else(|_| unreachable!("a chain made a moment ago"));
     ctx.vaults
-        .restart_preparing(Rc::clone(&ctx.wallet), make, ctx.providers.clone())
+        .restart_preparing(Arc::clone(&ctx.wallet), make, ctx.providers.clone())
         .await?;
     answer((), true)
 }
@@ -399,7 +399,7 @@ mod tests {
         )
         .unwrap();
         Ctx {
-            wallet: Rc::new(wallet),
+            wallet: Arc::new(wallet),
             vaults: Rc::default(),
             chain: Rc::new(move || {
                 Ok(VaultChain::new(

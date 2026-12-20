@@ -13,7 +13,7 @@ import { middle, msat, msatGroup, shortHost } from "./format";
 import { Icon, type IconName } from "./icons";
 import { BearerLine } from "./bearer";
 import { hasWaitingBearer, openLookDue } from "./bearer-logic";
-import { Segmented, TopBar, Value } from "./parts";
+import { Button, Segmented, TopBar, Value } from "./parts";
 import { useAdvanced } from "./prefs";
 import { InvoiceSheet, ReceiptSheet, useReceiptTools } from "./receipt-activity";
 import { useExpiry, useReceiptLines } from "./receipt-lines";
@@ -255,6 +255,7 @@ export function Activity() {
     <main class="page" data-testid="activity-page">
       <TopBar title="Activity" back={() => router.pop()}>
         {tools.buttons}
+        {core.caps.cassis ? <Button label="Cassis" kind="text" small onClick={() => router.push({ page: "cassis" })} testid="cassis-open" /> : null}
         {core.caps.stats ? (
           <button class="icon-button" aria-label="Stats" onClick={() => router.push({ page: "stats" })} data-testid="stats-open">
             <Icon name="stats" />

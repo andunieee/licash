@@ -303,7 +303,7 @@ pub fn with_exits(mut state: serde_json::Value) -> serde_json::Value {
 /// the wallet holds.
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
 pub async fn call(
-    wallet: std::rc::Rc<licash_wallet::Wallet<crate::fetch::Fetch>>,
+    wallet: std::sync::Arc<licash_wallet::Wallet<crate::fetch::Fetch>>,
     base: Option<String>,
     providers: Vec<String>,
     opfs: bool,
@@ -341,7 +341,7 @@ pub async fn call(
 /// the Bitcoin row says so ([`calls::Vaults::unwatched`]). Whether it began.
 #[cfg(all(target_family = "wasm", target_os = "unknown"))]
 pub fn carry_on(
-    wallet: std::rc::Rc<licash_wallet::Wallet<crate::fetch::Fetch>>,
+    wallet: std::sync::Arc<licash_wallet::Wallet<crate::fetch::Fetch>>,
     base: Option<String>,
     providers: Vec<String>,
 ) -> bool {
@@ -375,7 +375,7 @@ fn _the_calls_take_the_web_wallet() {
     let _ = calls::Vaults::open::<Fetch, Web>;
     let _ = dispatch::dispatch::<Fetch, Web>;
     let _ = |vaults: &std::rc::Rc<calls::Vaults>,
-             wallet: std::rc::Rc<licash_wallet::Wallet<Fetch>>| {
+             wallet: std::sync::Arc<licash_wallet::Wallet<Fetch>>| {
         vaults.resume(
             wallet,
             || Web::new(String::new(), ChainProfile::Core30DefaultRegtest, Fetch),

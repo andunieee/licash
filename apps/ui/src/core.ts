@@ -51,6 +51,8 @@ export interface Capabilities {
   backupFolder: boolean;
   /** A contract being prepared can be started again (`restart_preparing`): the browser's, which can stall; the native wallets cannot. */
   restartPreparing: boolean;
+  /** Cassis: invoices paid, merchants' orders followed (`cop://`) and a link to be paid at, through a node run on the notes (`cassis_*`, `cop_*`, `HostState.cassis`). */
+  cassis: boolean;
 }
 
 export interface Core {

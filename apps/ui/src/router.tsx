@@ -9,7 +9,7 @@
 import { createContext } from "preact";
 import { useContext, useEffect, useState } from "preact/hooks";
 
-export type Page = "home" | "activity" | "send" | "receive" | "settings" | "details" | "stats" | "money" | "contacts" | "vaults";
+export type Page = "home" | "activity" | "send" | "receive" | "settings" | "details" | "stats" | "money" | "contacts" | "vaults" | "order" | "cassis";
 
 export interface Route {
   page: Page;
@@ -17,7 +17,8 @@ export interface Route {
    * The sub-page of `page`, if it has them: `settings` / `hubs`; for
    * `details`, the line of the history, `kind:id`; for `money`, `onchain`;
    * for `vaults`, `fund` (the guide to a first vault) or `protect` (open one);
-   * for `receive`, `onchain` (opens on Onchain);
+   * for `receive`, `onchain` (opens on Onchain); for `order`, the
+   * merchant's `cop://` link; for `cassis`, `link` (a link to be paid at);
    */
   sub?: string;
 }
@@ -28,6 +29,7 @@ export interface Route {
  */
 export function parentOf(route: Route): Route | null {
   if (route.page === "details" || route.page === "stats") return { page: "activity" };
+  if (route.page === "order") return { page: "home" };
   if (route.sub) return { page: route.page };
   return route.page === "home" ? null : { page: "home" };
 }

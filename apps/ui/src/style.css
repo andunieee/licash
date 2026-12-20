@@ -4104,3 +4104,215 @@ body {
 .receipts .quiet.wrap {
   padding: 0 4px;
 }
+
+/* A merchant's order page (hyper.tsx): framed apart from the wallet, its
+   buttons never in the wallet's main style. */
+.hyper-frame {
+  align-self: stretch;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--outline);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+.hyper,
+.hyper-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hyper-row {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hyper .gap-none { gap: 0; }
+.hyper .gap-small { gap: 8px; }
+.hyper .gap-medium { gap: 12px; }
+.hyper .gap-large { gap: 20px; }
+.hyper .align-start { align-items: flex-start; }
+.hyper .align-center { align-items: center; }
+.hyper .align-end { align-items: flex-end; }
+.hyper .justify-center { justify-content: center; }
+.hyper .justify-end { justify-content: flex-end; }
+.hyper .justify-between { justify-content: space-between; }
+
+.hyper-card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--outline-v);
+  border-radius: 12px;
+}
+
+.hyper-card h3,
+.hyper-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.hyper-code {
+  font-family: monospace;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.hyper-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hyper-list > li + li {
+  border-top: 1px solid var(--outline-v);
+}
+
+.hyper-list > li {
+  padding: 8px 0;
+}
+
+.hyper-tabs [role="tablist"] {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--outline-v);
+}
+
+.hyper-tabs [role="tab"] {
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--on-var);
+  font: inherit;
+}
+
+.hyper-tabs [role="tab"][aria-selected="true"] {
+  border-bottom: 2px solid currentColor;
+  color: var(--on);
+  font-weight: 600;
+}
+
+.hyper-notice {
+  padding: 8px 12px;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+}
+
+.hyper-notice p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.hyper-notice.success { border-color: var(--secondary); }
+.hyper-notice.warning { border-color: var(--onchain); }
+.hyper-notice.failure { border-color: var(--error); }
+
+.hyper-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+.hyper-image.inline,
+.hyper-image.full {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.hyper-image.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.hyper-image.thumbnail {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.hyper-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--outline-v);
+}
+
+.hyper-button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+  background: none;
+  color: var(--on);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hyper-button.primary { border: 2px solid currentColor; font-weight: 600; }
+.hyper-button.plain { border: 0; text-decoration: underline; }
+.hyper-button.success { border-color: var(--secondary); color: var(--secondary); }
+.hyper-button.failure { border-color: var(--error); color: var(--error); }
+.hyper-button:disabled { opacity: 0.5; cursor: default; }
+
+.hyper-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hyper-label {
+  font-size: 0.875rem;
+  color: var(--on-var);
+}
+
+.hyper-error {
+  font-size: 0.875rem;
+  color: var(--error);
+}
+
+.hyper-check,
+.hyper-choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hyper-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hyper-choices.segmented {
+  flex-flow: row wrap;
+}
+
+.hyper-choices.segmented label {
+  padding: 4px 12px;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+}
+
+.hyper-choices.segmented label.on {
+  border-color: currentColor;
+  font-weight: 600;
+}
+
+.hyper-choices.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}

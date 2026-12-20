@@ -16,6 +16,7 @@ import { installEnter } from "./enter";
 import { MOVE_MS, stillWanted, wayOf } from "./motion";
 import { withOutcomes } from "./outcomes";
 import { Connections } from "./connections";
+import { CassisLink, CassisPayments, Order } from "./cassis";
 import { Contacts } from "./contacts";
 import { DetailsPage } from "./details";
 import { Money } from "./money";
@@ -181,6 +182,11 @@ function Shell({ state }: { state: HostState }) {
         return core.caps.contacts ? <Contacts /> : <Home state={state} />;
       case "settings":
         return <Settings state={state} />;
+      case "order":
+        return core.caps.cassis && router.route.sub ? <Order key={router.route.sub} uri={router.route.sub} /> : <Home state={state} />;
+      case "cassis":
+        if (!core.caps.cassis) return <Home state={state} />;
+        return router.route.sub === "link" ? <CassisLink /> : <CassisPayments />;
       default:
         return <Home state={state} />;
     }

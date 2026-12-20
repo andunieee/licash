@@ -28,6 +28,9 @@ describe("which links are ours", () => {
     expect(linkOf("web+licash:licash1qabc")).toBe("licash:licash1qabc");
     expect(linkOf("web+lightning:lnbc1u1pabc")).toBe("lightning:lnbc1u1pabc");
     expect(linkOf(`bitcoin://${ADDRESS}`)).toBe(`bitcoin:${ADDRESS}`);
+    // A merchant's order link keeps its slashes, which name its endpoint.
+    expect(linkOf(`web+cop://${"ab".repeat(32)}?_relay=x#amount=21`)).toBe(`cop://${"ab".repeat(32)}?_relay=x#amount=21`);
+    expect(linkOf("cop:abc")).toBeNull();
   });
   test("nothing else is one: other schemes, nothing after the scheme, controls, none", () => {
     for (const not of ["https://example.com/", "javascript:alert(1)", "data:text/html,x", "file:///etc/passwd", "bitcoin:", "licash:", "web+evil:abc", "mailto:a@b.c", "", "licash1qabc", ADDRESS]) {
@@ -57,10 +60,10 @@ describe("the page the browser opens", () => {
 
 describe("registering in the browser", () => {
   test("bitcoin as it is, the others as web+ names, each with the page's own address", () => {
-    expect(HANDLED.map((h) => h.name)).toEqual(["bitcoin", "web+lightning", "web+licash"]);
+    expect(HANDLED.map((h) => h.name)).toEqual(["bitcoin", "web+lightning", "web+licash", "web+cop"]);
     const asked: string[][] = [];
     const nav = { registerProtocolHandler: (scheme: string, url: string | URL) => void asked.push([scheme, String(url)]) };
-    expect(registerHandlers(nav, "https://wallet.example.org/")).toEqual(["bitcoin", "web+lightning", "web+licash"]);
+    expect(registerHandlers(nav, "https://wallet.example.org/")).toEqual(["bitcoin", "web+lightning", "web+licash", "web+cop"]);
     expect(asked.every(([, url]) => url === "https://wallet.example.org/?link=%s")).toBe(true);
   });
   test("a scheme the browser refuses is not a refusal of the rest", () => {
@@ -69,7 +72,7 @@ describe("registering in the browser", () => {
         if (scheme === "web+lightning") throw new DOMException("unsafe", "SecurityError");
       },
     };
-    expect(registerHandlers(nav, "https://wallet.example.org/")).toEqual(["bitcoin", "web+licash"]);
+    expect(registerHandlers(nav, "https://wallet.example.org/")).toEqual(["bitcoin", "web+licash", "web+cop"]);
   });
   test("asked is kept, not guessed", () => {
     const items: Record<string, string> = {};

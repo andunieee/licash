@@ -156,7 +156,85 @@ export interface HostState {
   /** A refresh was asked and the round it asks for is not over. */
   checking: boolean;
   revision: number;
+  /** The Cassis node run on the wallet's notes (the web page only). */
+  cassis?: CassisState;
 }
+
+/** A Cassis invoice, as the wallet read it: what it says, never what a page says of it. */
+export interface CassisInvoice {
+  payment_hash: string;
+  amount_msat: number;
+  /** Unix seconds. */
+  expires_at: number;
+  description: string | null;
+  networks: string[];
+  /** The payee's key. */
+  payee: string;
+  /** The invoice itself, to pay. */
+  json: string;
+}
+
+export type CassisStatus =
+  | { kind: "pending" }
+  | { kind: "succeeded"; preimage: string }
+  | { kind: "failed"; reason: string }
+  | { kind: "refunded" };
+
+export interface CassisPayment {
+  payment_hash: string;
+  incoming: boolean;
+  amount_msat: number;
+  /** The network it was paid on (`licash::<hub>`). */
+  network: string;
+  /** Unix seconds. */
+  at: number;
+  status: CassisStatus;
+}
+
+/** A resolved hypereffect element of an order page. */
+export interface HyperNode {
+  id: string;
+  type: string;
+  attrs: Record<string, unknown>;
+  children: HyperNode[];
+}
+
+export interface CassisOrder {
+  uri: string;
+  session: string;
+  /** The link may start other orders. */
+  reusable: boolean;
+  page: { tree: HyperNode[]; metadata: { name?: string; description?: string; icon?: string } | null; signals: Record<string, unknown> } | null;
+  /** The merchant asks to be paid this. */
+  request: CassisInvoice | null;
+  /** The merchant offers to pay this. */
+  offer: { amount_sat: number; description: string | null } | null;
+  closed: boolean;
+  reason: string | null;
+}
+
+export interface CassisState {
+  running: boolean;
+  /** Why it is not running, if it could not start. */
+  problem: string | null;
+  networks?: string[];
+  payments?: CassisPayment[];
+  order?: CassisOrder | null;
+}
+
+export interface CassisRoute {
+  network: string;
+  /** Locked at the hub, fees included. */
+  cost_msat: number;
+  fee_msat: number;
+  expected_wait_secs: number;
+  hops: { router: string; from: string; to: string }[];
+}
+
+export type CassisRead =
+  | { kind: "invoice"; invoice: CassisInvoice }
+  | { kind: "order"; uri: string }
+  | { kind: "none" };
 
 export interface Balance {
   notes_msat: number;
