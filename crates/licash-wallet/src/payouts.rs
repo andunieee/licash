@@ -279,8 +279,8 @@ fn settlements(c: &rusqlite::Connection, create: bool) -> Result<bool, Error> {
     let version =
         licash_store::component_version(c, SETTLEMENTS).map_err(|e| Error::Setup(e.to_string()))?;
     match version {
-        Some(1) => Ok(c.table_exists(None, SETTLEMENTS)?),
-        None if create && !c.table_exists(None, SETTLEMENTS)? => {
+        Some(1) => Ok(licash_store::table_exists(c, SETTLEMENTS)?),
+        None if create && !licash_store::table_exists(c, SETTLEMENTS)? => {
             licash_store::component_in(c, SETTLEMENTS, 1, SETTLEMENT_SCHEMA)
                 .map_err(|e| Error::Setup(e.to_string()))?;
             Ok(true)

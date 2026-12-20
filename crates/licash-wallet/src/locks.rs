@@ -1939,7 +1939,8 @@ impl<T: Transport> Wallet<T> {
     /// Claim only if this verified proposal pays at least the promised
     /// amount: deposits and invoices must not disclose their preimage for
     /// a smaller, otherwise valid lock. Check on retries and paid views too.
-    pub(crate) async fn claim_paying(
+    /// `owner` is the one-time owner it pays, or none for the main owner.
+    pub async fn claim_paying(
         &self,
         url: &str,
         id: &str,

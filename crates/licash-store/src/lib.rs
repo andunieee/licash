@@ -318,6 +318,16 @@ pub fn component_version(conn: &Connection, name: &str) -> Result<Option<i64>, E
     })
 }
 
+/// Whether the main schema has the table `name`, as rusqlite 0.33's
+/// `Connection::table_exists`, for builds resolving an older rusqlite.
+pub fn table_exists(conn: &Connection, name: &str) -> rusqlite::Result<bool> {
+    conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM main.sqlite_schema WHERE type = 'table' AND name = ?1)",
+        [name],
+        |row| row.get(0),
+    )
+}
+
 /// `f` in one IMMEDIATE transaction, committed if it succeeds.
 ///
 /// A thread that writes the file while it has a write open on another

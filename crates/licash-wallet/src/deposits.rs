@@ -668,8 +668,8 @@ fn refund_versions(c: &rusqlite::Connection, create: bool) -> Result<bool, Error
     let version =
         licash_store::component_version(c, REFUNDS).map_err(|e| Error::Setup(e.to_string()))?;
     match version {
-        Some(1) => Ok(c.table_exists(None, REFUNDS)?),
-        None if create && !c.table_exists(None, REFUNDS)? => {
+        Some(1) => Ok(licash_store::table_exists(c, REFUNDS)?),
+        None if create && !licash_store::table_exists(c, REFUNDS)? => {
             licash_store::component_in(c, REFUNDS, 1, REFUNDS_SCHEMA)
                 .map_err(|e| Error::Setup(e.to_string()))?;
             Ok(true)
